@@ -1284,7 +1284,6 @@
                 const bulanNum = parseInt(document.getElementById('haloJpnBulanSelect').value);
                 const docCustomId = `${tahunAktif}_${bulanNum}`;
 
-                // Menyimpan dokumen spesifik per bulan & tahun guna menghemat kuota pembacaan Firestore
                 await setDoc(doc(db, "halo_jpn_datun", docCustomId), {
                     tahun: tahunAktif,
                     bulan: bulanNum,
@@ -1425,7 +1424,6 @@
             renderPemulihanTable();
         });
 
-        // Sinkronisasi hemat kuota untuk Halo JPN
         onSnapshot(haloJpnColRef, (snapshot) => {
             datasetHaloJpn = [];
             snapshot.forEach((docSnap) => {
@@ -2404,9 +2402,12 @@
                 if (it.kategori === 'MoU') {
                     const jwText = (it.jangkaWaktu && it.jangkaWaktu !== '-') ? it.jangkaWaktu : '-';
                     subInfoBadge = `<div class="text-[10px] text-tosca-700 font-medium pl-3.5 mt-0.5">Jangka Waktu: ${escapeHtml(jwText)}</div>`;
-                } else if (it.kategori === 'Bantuan Hukum Litigasi' || it.kategori === 'Bantuan Hukum Non-Litigasi' || it.kategori === 'Pertimbangan LA' || it.kategori === 'Pertimbangan LO') {
+                } else if (it.kategori === 'Bantuan Hukum Litigasi' || it.kategori === 'Bantuan Hukum Non-Litigasi') {
                     const jmlSkk = parseInt(it.jumlahSkk) || 1;
                     subInfoBadge = `<div class="text-[10px] text-blue-700 font-medium pl-3.5 mt-0.5">Jumlah: ${jmlSkk} SKK</div>`;
+                } else if (it.kategori === 'Pertimbangan LA' || it.kategori === 'Pertimbangan LO') {
+                    const jmlSkk = parseInt(it.jumlahSkk) || 1;
+                    subInfoBadge = `<div class="text-[10px] text-blue-700 font-medium pl-3.5 mt-0.5">Jumlah: ${jmlSkk} Kegiatan</div>`;
                 } else if (it.kategori === 'Pelayanan Hukum') {
                     const jmlPel = parseInt(it.jumlahPelayanan) || 1;
                     subInfoBadge = `<div class="text-[10px] text-purple-700 font-medium pl-3.5 mt-0.5">Jumlah: ${jmlPel} Layanan</div>`;
@@ -2486,14 +2487,14 @@
             const x = e.clientX + 15, y = e.clientY + 15;
             tt.style.left = `${(x + 260 > window.innerWidth) ? (e.clientX - 270) : x}px`;
             tt.style.top = `${(y + 130 > window.innerHeight) ? (e.clientY - 140) : y}px`;
-        };
+        }
 
         window.hidePieLuxuryTooltip = function() {
             const tt = document.getElementById('pieLuxuryTooltip');
             tt.classList.remove('opacity-100', 'scale-100');
             tt.classList.add('opacity-0', 'scale-95');
             setTimeout(() => { tt.classList.add('hidden'); }, 150);
-        };
+        }
 
         function initCharts() {
             const canvasBar = document.getElementById('chartGiatBar');

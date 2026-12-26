@@ -882,6 +882,75 @@
             </div>
         </div>
 
+        <!-- Section 6: TABEL REKAPITULASI BANTUAN HUKUM NON LITIGASI (DINAMIS PER INSTANSI & SKK) -->
+        <div id="sectionNonLitigasi" class="bg-white rounded-xl p-4 sm:p-5 shadow-sm border border-slate-200 space-y-5">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between pb-3 border-b border-slate-100 gap-3">
+                <div>
+                    <h2 class="text-sm sm:text-base font-bold text-slate-800 flex items-center">
+                        <i class="fa-solid fa-scale-balanced text-tosca-600 mr-2"></i> TABEL REKAPITULASI BANTUAN HUKUM NON LITIGASI
+                    </h2>
+                    <p class="text-xs text-slate-500">Pengelompokan dinamis per instansi &amp; SKK (urutan instansi tetap rapi meski kegiatan masuk lintas bulan)</p>
+                </div>
+                <div class="flex items-center flex-wrap gap-2 no-print">
+                    <button type="button" onclick="toggleNonLitChart()" id="btnToggleNonLitChart" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs px-3 py-2 rounded-lg border border-slate-200 flex items-center transition">
+                        <i class="fa-solid fa-chart-column mr-1.5 text-tosca-700"></i> <span id="btnToggleNonLitChartText">Tampilkan Grafik</span>
+                    </button>
+                    <button type="button" onclick="openNonLitInstansiModal()" class="bg-tosca-600 hover:bg-tosca-700 text-white font-bold text-xs px-3.5 py-2 rounded-lg shadow-sm flex items-center transition" title="Tambah Instansi Baru">
+                        <i class="fa-solid fa-plus mr-1.5"></i> Tambah Instansi
+                    </button>
+                </div>
+            </div>
+
+            <div class="overflow-x-auto custom-scrollbar">
+                <table class="w-full text-xs text-left excel-table border-collapse min-w-[1050px]">
+                    <thead>
+                        <tr class="bg-tosca-800 text-white text-center font-bold">
+                            <th class="p-2.5 w-12">NO</th>
+                            <th class="p-2.5 min-w-[190px]">INSTANSI</th>
+                            <th class="p-2.5 min-w-[190px]">NOMOR DAN TANGGAL SURAT PERMOHONAN</th>
+                            <th class="p-2.5 w-24">JUMLAH SKK DITERIMA</th>
+                            <th class="p-2.5 min-w-[130px]">TOTAL NILAI SKK YANG DISEPAKATI (Rp)</th>
+                            <th class="p-2.5 w-24">JUMLAH SKK DISELESAIKAN</th>
+                            <th class="p-2.5 min-w-[130px]">TOTAL NILAI SKK YANG DIPULIHKAN (Rp)</th>
+                            <th class="p-2.5 w-28">PERSENTASE (%)</th>
+                            <th class="p-2.5 w-24 no-print">AKSI</th>
+                        </tr>
+                    </thead>
+                    <tbody id="bodyNonLitigasi"></tbody>
+                    <tfoot id="footNonLitigasi"></tfoot>
+                </table>
+            </div>
+
+            <!-- RINGKASAN / KPI DINAMIS PER INSTANSI -->
+            <div class="pt-4 border-t border-slate-100 space-y-3">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <div>
+                        <h3 class="text-xs sm:text-sm font-extrabold text-slate-800 uppercase tracking-wide flex items-center">
+                            <i class="fa-solid fa-id-card-clip text-tosca-600 mr-2"></i> RINGKASAN / KPI PER INSTANSI
+                        </h3>
+                        <p class="text-[11px] text-slate-500">Akumulasi otomatis SKK diterima, diselesaikan, nilai disepakati, dipulihkan, dan persentase capaian</p>
+                    </div>
+                    <span id="nonLitInstansiCountBadge" class="text-[11px] font-bold text-tosca-800 bg-tosca-50 px-2.5 py-1 rounded-full border border-tosca-200 self-start sm:self-auto">0 Instansi</span>
+                </div>
+                <div id="nonLitKpiGrid" class="flex gap-3 overflow-x-auto pb-2 custom-scrollbar"></div>
+            </div>
+
+            <!-- GRAFIK OPSIONAL (COLLAPSIBLE) -->
+            <div id="nonLitChartWrapper" class="hidden pt-4 border-t border-slate-100 space-y-3 no-print">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <h3 class="text-xs sm:text-sm font-bold text-slate-800 flex items-center">
+                            <i class="fa-solid fa-chart-bar text-tosca-600 mr-2"></i> Perbandingan Nilai Disepakati vs Dipulihkan Per Instansi
+                        </h3>
+                        <p class="text-[11px] text-slate-500">Grafik opsional untuk membandingkan capaian pemulihan antar instansi</p>
+                    </div>
+                </div>
+                <div class="h-64 bg-slate-50/60 p-3 rounded-2xl border border-slate-200 relative">
+                    <canvas id="chartNonLitBar"></canvas>
+                </div>
+            </div>
+        </div>
+
     </main>
 
     <!-- MODAL POPUP 1: FORM TAMBAH / EDIT KEGIATAN -->
@@ -1208,6 +1277,84 @@
         </div>
     </div>
 
+
+    <!-- MODAL POPUP: TAMBAH / EDIT INSTANSI NON-LITIGASI -->
+    <div id="modalNonLitInstansi" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 backdrop-blur-sm hidden p-3">
+        <div class="bg-white rounded-2xl shadow-xl w-full max-w-md overflow-hidden border border-slate-200">
+            <div class="bg-gradient-to-r from-tosca-800 to-tosca-700 text-white p-4 flex items-center justify-between">
+                <h3 class="font-bold text-sm flex items-center" id="modalNonLitInstansiTitle">
+                    <i class="fa-solid fa-building-columns text-tosca-200 mr-2"></i> Tambah Instansi Non-Litigasi
+                </h3>
+                <button type="button" onclick="closeNonLitInstansiModal()" class="text-white/70 hover:text-white text-lg"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <form onsubmit="simpanNonLitInstansi(event)" class="p-5 space-y-4">
+                <input type="hidden" id="editNonLitInstansiId" value="">
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Nama Instansi *</label>
+                    <input type="text" id="inputNonLitInstansiNama" required placeholder="Contoh: PDAM, Bapenda, BPJS Ketenagakerjaan" class="w-full text-xs bg-slate-50 border border-slate-300 rounded-lg p-2.5 focus:ring-2 focus:ring-tosca-500 focus:outline-none">
+                </div>
+                <div class="flex items-center justify-end space-x-2 pt-3 border-t border-slate-200">
+                    <button type="button" onclick="closeNonLitInstansiModal()" class="px-4 py-2 text-xs font-semibold text-slate-600 bg-slate-100 rounded-lg hover:bg-slate-200 transition">Batal</button>
+                    <button type="submit" id="btnSaveNonLitInstansi" class="px-5 py-2 text-xs font-semibold text-white bg-tosca-600 rounded-lg hover:bg-tosca-700 transition shadow-md">Simpan Instansi</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL POPUP: TAMBAH / EDIT SKK NON-LITIGASI -->
+    <div id="modalNonLitSkk" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 backdrop-blur-sm hidden p-3">
+        <div class="bg-white rounded-2xl shadow-xl w-full max-w-lg overflow-hidden border border-slate-200">
+            <div class="bg-gradient-to-r from-tosca-800 to-tosca-700 text-white p-4 flex items-center justify-between">
+                <h3 class="font-bold text-sm flex items-center" id="modalNonLitSkkTitle">
+                    <i class="fa-solid fa-file-signature text-tosca-200 mr-2"></i> Input SKK Non-Litigasi
+                </h3>
+                <button type="button" onclick="closeNonLitSkkModal()" class="text-white/70 hover:text-white text-lg"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <form onsubmit="simpanNonLitSkk(event)" class="p-5 space-y-3.5">
+                <input type="hidden" id="editNonLitSkkId" value="">
+                <input type="hidden" id="nonLitSkkInstansiId" value="">
+                <div class="bg-tosca-50 border border-tosca-200 rounded-xl px-3.5 py-2 text-xs">
+                    <span class="text-slate-500">Instansi Tujuan:</span>
+                    <span id="nonLitSkkInstansiLabel" class="font-extrabold text-tosca-900 ml-1">-</span>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Nomor Surat Permohonan *</label>
+                        <input type="text" id="inputNonLitNoSurat" required placeholder="Contoh: No. 1B/12" class="w-full text-xs bg-slate-50 border border-slate-300 rounded-lg p-2.5 focus:ring-2 focus:ring-tosca-500 focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Tanggal Surat Permohonan *</label>
+                        <input type="date" id="inputNonLitTglSurat" required class="w-full text-xs bg-slate-50 border border-slate-300 rounded-lg p-2.5 focus:ring-2 focus:ring-tosca-500 focus:outline-none">
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Jumlah SKK Diterima *</label>
+                        <input type="number" id="inputNonLitJmlDiterima" min="0" value="1" required class="w-full text-xs bg-slate-50 border border-slate-300 rounded-lg p-2.5 focus:ring-2 focus:ring-tosca-500 focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Jumlah SKK Diselesaikan *</label>
+                        <input type="number" id="inputNonLitJmlSelesai" min="0" value="0" required class="w-full text-xs bg-slate-50 border border-slate-300 rounded-lg p-2.5 focus:ring-2 focus:ring-tosca-500 focus:outline-none">
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-blue-900 mb-1">Total Nilai SKK Disepakati (Rp) *</label>
+                        <input type="number" id="inputNonLitNilaiDisepakati" min="0" value="0" required class="w-full text-xs bg-slate-50 border border-slate-300 rounded-lg p-2.5 focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-emerald-900 mb-1">Total Nilai SKK Dipulihkan (Rp) *</label>
+                        <input type="number" id="inputNonLitNilaiDipulihkan" min="0" value="0" required class="w-full text-xs bg-slate-50 border border-slate-300 rounded-lg p-2.5 focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                    </div>
+                </div>
+                <div class="flex items-center justify-end space-x-2 pt-3 border-t border-slate-200">
+                    <button type="button" onclick="closeNonLitSkkModal()" class="px-4 py-2 text-xs font-semibold text-slate-600 bg-slate-100 rounded-lg hover:bg-slate-200 transition">Batal</button>
+                    <button type="submit" id="btnSaveNonLitSkk" class="px-5 py-2 text-xs font-semibold text-white bg-tosca-600 rounded-lg hover:bg-tosca-700 transition shadow-md">Simpan SKK</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
     <!-- FIREBASE SDK & LOGIC -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
@@ -1230,11 +1377,17 @@
         const colRef = collection(db, "kegiatan_datun");
         const pemulihanColRef = collection(db, "pemulihan_keuangan_datun");
         const haloJpnColRef = collection(db, "halo_jpn_datun");
+        const nonLitInstansiColRef = collection(db, "non_litigasi_instansi");
+        const nonLitSkkColRef = collection(db, "non_litigasi_skk");
         const chatColRef = collection(db, "chat_datun");
 
         let datasetKegiatan = [];
         let datasetPemulihan = [];
         let datasetHaloJpn = [];
+        let datasetNonLitInstansi = [];
+        let datasetNonLitSkk = [];
+        let chartNonLitBarInstance = null;
+        let isNonLitChartVisible = false;
         let chatMessagesCache = [];
         let chartBarInstance = null;
         let chartPieInstance = null;
@@ -1690,6 +1843,24 @@
                 datasetHaloJpn.push({ firestoreId: docSnap.id, ...docSnap.data() });
             });
             renderHaloJpnTable();
+            renderNonLitigasiSection();
+        });
+
+        onSnapshot(nonLitInstansiColRef, (snapshot) => {
+            datasetNonLitInstansi = [];
+            snapshot.forEach((docSnap) => {
+                datasetNonLitInstansi.push({ id: docSnap.id, ...docSnap.data() });
+            });
+            datasetNonLitInstansi.sort((a, b) => (a.order ?? 0) - (b.order ?? 0) || (a.createdAt || '').localeCompare(b.createdAt || ''));
+            renderNonLitigasiSection();
+        });
+
+        onSnapshot(nonLitSkkColRef, (snapshot) => {
+            datasetNonLitSkk = [];
+            snapshot.forEach((docSnap) => {
+                datasetNonLitSkk.push({ id: docSnap.id, ...docSnap.data() });
+            });
+            renderNonLitigasiSection();
         });
 
         const getRecentChatQuery = () => {
@@ -3102,6 +3273,332 @@
                 listHtml += `<div onmouseenter="showPieLuxuryTooltip(event, '${cat}', '${val}', '${pct}', '${CATEGORY_COLORS[idx]}', '${CATEGORY_DESCS[idx]}')" onmousemove="movePieLuxuryTooltip(event)" onmouseleave="hidePieLuxuryTooltip()" class="flex items-center justify-between p-1.5 bg-slate-50/80 hover:bg-slate-100 rounded-lg border border-slate-200/60 cursor-pointer transition"><div class="flex items-center truncate mr-1"><span class="w-2.5 h-2.5 rounded-full mr-1.5 flex-shrink-0" style="background-color: ${CATEGORY_COLORS[idx]}"></span><span class="font-bold truncate text-[10px]" style="color: ${CATEGORY_COLORS[idx]}">${cat}</span></div><div class="text-right flex-shrink-0"><span class="font-black text-[11px]" style="color: ${CATEGORY_COLORS[idx]}">${val}</span></div></div>`;
             });
             pieDetailsList.innerHTML = listHtml;
+        }
+
+
+        function getActiveYear() {
+            const selectEl = document.getElementById('filterTahun');
+            return selectEl ? selectEl.value : '2026';
+        }
+
+        window.toggleNonLitChart = function() {
+            isNonLitChartVisible = !isNonLitChartVisible;
+            const wrapper = document.getElementById('nonLitChartWrapper');
+            const label = document.getElementById('btnToggleNonLitChartText');
+            if (isNonLitChartVisible) {
+                wrapper.classList.remove('hidden');
+                label.innerText = 'Sembunyikan Grafik';
+                renderNonLitigasiSection();
+            } else {
+                wrapper.classList.add('hidden');
+                label.innerText = 'Tampilkan Grafik';
+            }
+        };
+
+        window.openNonLitInstansiModal = function(instId = null) {
+            if (!checkAdminPermissionOrWarn()) return;
+            document.getElementById('editNonLitInstansiId').value = '';
+            document.getElementById('inputNonLitInstansiNama').value = '';
+            document.getElementById('modalNonLitInstansiTitle').innerHTML = `<i class="fa-solid fa-building-columns text-tosca-200 mr-2"></i> Tambah Instansi Non-Litigasi`;
+            if (instId) {
+                const inst = datasetNonLitInstansi.find(x => x.id === instId);
+                if (!inst) return;
+                document.getElementById('editNonLitInstansiId').value = inst.id;
+                document.getElementById('inputNonLitInstansiNama').value = inst.nama || '';
+                document.getElementById('modalNonLitInstansiTitle').innerHTML = `<i class="fa-solid fa-pen-to-square text-tosca-200 mr-2"></i> Edit Instansi Non-Litigasi`;
+            }
+            document.getElementById('modalNonLitInstansi').classList.remove('hidden');
+            document.getElementById('inputNonLitInstansiNama').focus();
+        };
+
+        window.closeNonLitInstansiModal = function() {
+            document.getElementById('modalNonLitInstansi').classList.add('hidden');
+        };
+
+        window.simpanNonLitInstansi = async function(e) {
+            e.preventDefault();
+            if (!checkAdminPermissionOrWarn()) return;
+            const btn = document.getElementById('btnSaveNonLitInstansi');
+            btn.disabled = true;
+            try {
+                const tahun = getActiveYear();
+                const nama = document.getElementById('inputNonLitInstansiNama').value.trim();
+                const editId = document.getElementById('editNonLitInstansiId').value;
+                if (!nama) return;
+
+                if (editId) {
+                    await updateDoc(doc(db, "non_litigasi_instansi", editId), { nama, updatedAt: new Date().toISOString() });
+                } else {
+                    const currentYearInst = datasetNonLitInstansi.filter(x => (x.tahun || '2026') === tahun);
+                    const nextOrder = currentYearInst.length > 0 ? Math.max(...currentYearInst.map(x => x.order ?? 0)) + 1 : 1;
+                    await addDoc(nonLitInstansiColRef, { tahun, nama, order: nextOrder, createdAt: new Date().toISOString() });
+                }
+                closeNonLitInstansiModal();
+            } catch (err) {
+                alert('Gagal menyimpan instansi: ' + err.message);
+            } finally {
+                btn.disabled = false;
+            }
+        };
+
+        window.hapusNonLitInstansi = async function(instId) {
+            if (!checkAdminPermissionOrWarn()) return;
+            const linkedSkk = datasetNonLitSkk.filter(s => s.instansiId === instId);
+            if (linkedSkk.length > 0) {
+                alert('Instansi ini masih memiliki data SKK. Hapus seluruh SKK di bawah instansi ini terlebih dahulu.');
+                return;
+            }
+            if (confirm('Hapus instansi ini dari tabel rekapitulasi?')) {
+                try {
+                    await deleteDoc(doc(db, "non_litigasi_instansi", instId));
+                } catch (err) {
+                    alert('Gagal menghapus instansi: ' + err.message);
+                }
+            }
+        };
+
+        window.openNonLitSkkModal = function(instId, skkId = null) {
+            if (!checkAdminPermissionOrWarn()) return;
+            const inst = datasetNonLitInstansi.find(x => x.id === instId);
+            if (!inst) return;
+
+            document.getElementById('nonLitSkkInstansiId').value = inst.id;
+            document.getElementById('nonLitSkkInstansiLabel').innerText = inst.nama;
+            document.getElementById('editNonLitSkkId').value = '';
+            document.getElementById('inputNonLitNoSurat').value = '';
+            document.getElementById('inputNonLitTglSurat').value = new Date().toISOString().slice(0, 10);
+            document.getElementById('inputNonLitJmlDiterima').value = 1;
+            document.getElementById('inputNonLitJmlSelesai').value = 0;
+            document.getElementById('inputNonLitNilaiDisepakati').value = 0;
+            document.getElementById('inputNonLitNilaiDipulihkan').value = 0;
+            document.getElementById('modalNonLitSkkTitle').innerHTML = `<i class="fa-solid fa-file-circle-plus text-tosca-200 mr-2"></i> Tambah SKK - ${escapeHtml(inst.nama)}`;
+
+            if (skkId) {
+                const skk = datasetNonLitSkk.find(x => x.id === skkId);
+                if (!skk) return;
+                document.getElementById('editNonLitSkkId').value = skk.id;
+                document.getElementById('inputNonLitNoSurat').value = skk.noSurat || '';
+                document.getElementById('inputNonLitTglSurat').value = skk.tglSurat || '';
+                document.getElementById('inputNonLitJmlDiterima').value = skk.jumlahDiterima ?? 0;
+                document.getElementById('inputNonLitJmlSelesai').value = skk.jumlahSelesai ?? 0;
+                document.getElementById('inputNonLitNilaiDisepakati').value = skk.nilaiDisepakati ?? 0;
+                document.getElementById('inputNonLitNilaiDipulihkan').value = skk.nilaiDipulihkan ?? 0;
+                document.getElementById('modalNonLitSkkTitle').innerHTML = `<i class="fa-solid fa-pen-to-square text-tosca-200 mr-2"></i> Edit SKK - ${escapeHtml(inst.nama)}`;
+            }
+            document.getElementById('modalNonLitSkk').classList.remove('hidden');
+        };
+
+        window.closeNonLitSkkModal = function() {
+            document.getElementById('modalNonLitSkk').classList.add('hidden');
+        };
+
+        window.simpanNonLitSkk = async function(e) {
+            e.preventDefault();
+            if (!checkAdminPermissionOrWarn()) return;
+            const btn = document.getElementById('btnSaveNonLitSkk');
+            btn.disabled = true;
+            try {
+                const payload = {
+                    tahun: getActiveYear(),
+                    instansiId: document.getElementById('nonLitSkkInstansiId').value,
+                    noSurat: document.getElementById('inputNonLitNoSurat').value.trim(),
+                    tglSurat: document.getElementById('inputNonLitTglSurat').value,
+                    jumlahDiterima: parseInt(document.getElementById('inputNonLitJmlDiterima').value, 10) || 0,
+                    jumlahSelesai: parseInt(document.getElementById('inputNonLitJmlSelesai').value, 10) || 0,
+                    nilaiDisepakati: parseFloat(document.getElementById('inputNonLitNilaiDisepakati').value) || 0,
+                    nilaiDipulihkan: parseFloat(document.getElementById('inputNonLitNilaiDipulihkan').value) || 0,
+                    updatedAt: new Date().toISOString()
+                };
+                const editId = document.getElementById('editNonLitSkkId').value;
+                if (editId) {
+                    await updateDoc(doc(db, "non_litigasi_skk", editId), payload);
+                } else {
+                    payload.createdAt = new Date().toISOString();
+                    await addDoc(nonLitSkkColRef, payload);
+                }
+                closeNonLitSkkModal();
+            } catch (err) {
+                alert('Gagal menyimpan SKK: ' + err.message);
+            } finally {
+                btn.disabled = false;
+            }
+        };
+
+        window.hapusNonLitSkk = async function(skkId) {
+            if (!checkAdminPermissionOrWarn()) return;
+            if (confirm('Hapus data SKK ini?')) {
+                try {
+                    await deleteDoc(doc(db, "non_litigasi_skk", skkId));
+                } catch (err) {
+                    alert('Gagal menghapus SKK: ' + err.message);
+                }
+            }
+        };
+
+        function formatTglIndo(isoStr) {
+            if (!isoStr) return '-';
+            const parts = isoStr.split('-');
+            if (parts.length !== 3) return isoStr;
+            const m = parseInt(parts[1], 10);
+            return `${parseInt(parts[2], 10)} ${NAMA_BULAN_LENGKAP[m] || parts[1]} ${parts[0]}`;
+        }
+
+        function renderNonLitigasiSection() {
+            const tbody = document.getElementById('bodyNonLitigasi');
+            const tfoot = document.getElementById('footNonLitigasi');
+            const kpiGrid = document.getElementById('nonLitKpiGrid');
+            const countBadge = document.getElementById('nonLitInstansiCountBadge');
+            if (!tbody || !tfoot || !kpiGrid) return;
+
+            const tahun = getActiveYear();
+            const instList = datasetNonLitInstansi.filter(x => (x.tahun || '2026') === tahun);
+            if (countBadge) countBadge.innerText = `${instList.length} Instansi`;
+
+            let grandDiterima = 0, grandSelesai = 0, grandDisepakati = 0, grandDipulihkan = 0;
+            const chartLabels = [], chartDisepakati = [], chartDipulihkan = [];
+
+            if (instList.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="9" class="p-6 text-center text-slate-400 italic">Belum ada instansi terdaftar untuk tahun ${tahun}. Klik <b>+ Tambah Instansi</b> untuk memulai.</td></tr>`;
+                tfoot.innerHTML = '';
+                kpiGrid.innerHTML = `<div class="w-full text-center text-xs text-slate-400 py-4 bg-slate-50 rounded-xl border border-dashed border-slate-200">Ringkasan KPI akan muncul otomatis setelah instansi &amp; SKK ditambahkan.</div>`;
+                if (chartNonLitBarInstance) { chartNonLitBarInstance.destroy(); chartNonLitBarInstance = null; }
+                return;
+            }
+
+            let tbodyHtml = '';
+            let kpiHtml = '';
+
+            instList.forEach((inst, idx) => {
+                const skkList = datasetNonLitSkk
+                    .filter(s => s.instansiId === inst.id && (s.tahun || '2026') === tahun)
+                    .sort((a, b) => (a.tglSurat || '').localeCompare(b.tglSurat || '') || (a.createdAt || '').localeCompare(b.createdAt || ''));
+
+                const sumDiterima = skkList.reduce((acc, s) => acc + (parseInt(s.jumlahDiterima, 10) || 0), 0);
+                const sumSelesai = skkList.reduce((acc, s) => acc + (parseInt(s.jumlahSelesai, 10) || 0), 0);
+                const sumDisepakati = skkList.reduce((acc, s) => acc + (parseFloat(s.nilaiDisepakati) || 0), 0);
+                const sumDipulihkan = skkList.reduce((acc, s) => acc + (parseFloat(s.nilaiDipulihkan) || 0), 0);
+                const pctInst = sumDisepakati > 0 ? ((sumDipulihkan / sumDisepakati) * 100).toFixed(1) + '%' : '0.0%';
+
+                grandDiterima += sumDiterima;
+                grandSelesai += sumSelesai;
+                grandDisepakati += sumDisepakati;
+                grandDipulihkan += sumDipulihkan;
+
+                chartLabels.push(inst.nama);
+                chartDisepakati.push(sumDisepakati);
+                chartDipulihkan.push(sumDipulihkan);
+
+                const rowSpan = Math.max(1, skkList.length);
+                const instActions = `
+                    <div class="mt-2 flex items-center gap-1.5 no-print">
+                        <button type="button" onclick="openNonLitSkkModal('${inst.id}')" title="Tambah SKK untuk ${escapeHtml(inst.nama)}" class="bg-tosca-600 hover:bg-tosca-700 text-white text-[10px] font-bold px-2 py-1 rounded-md shadow-sm flex items-center transition">
+                            <i class="fa-solid fa-plus mr-1"></i> SKK
+                        </button>
+                        <button type="button" onclick="openNonLitInstansiModal('${inst.id}')" title="Edit Instansi" class="bg-slate-100 hover:bg-blue-50 text-blue-700 text-[10px] px-1.5 py-1 rounded-md border border-slate-200 transition">
+                            <i class="fa-solid fa-pen"></i>
+                        </button>
+                        <button type="button" onclick="hapusNonLitInstansi('${inst.id}')" title="Hapus Instansi" class="bg-slate-100 hover:bg-rose-50 text-rose-600 text-[10px] px-1.5 py-1 rounded-md border border-slate-200 transition">
+                            <i class="fa-solid fa-trash"></i>
+                        </button>
+                    </div>`;
+
+                if (skkList.length === 0) {
+                    tbodyHtml += `
+                        <tr class="border-b border-slate-200 hover:bg-tosca-50/30">
+                            <td class="p-2.5 text-center font-bold text-slate-600 bg-slate-50">${idx + 1}</td>
+                            <td class="p-2.5 align-top font-bold text-slate-800 bg-slate-50/60">
+                                <div>${escapeHtml(inst.nama)}</div>
+                                ${instActions}
+                            </td>
+                            <td colspan="6" class="p-2.5 text-center text-slate-400 italic">Belum ada SKK yang diinput. Klik <b>+ SKK</b> untuk menambahkan kegiatan.</td>
+                            <td class="p-2.5 text-center text-slate-300 no-print">-</td>
+                        </tr>`;
+                } else {
+                    skkList.forEach((skk, sIdx) => {
+                        const dis = parseFloat(skk.nilaiDisepakati) || 0;
+                        const dip = parseFloat(skk.nilaiDipulihkan) || 0;
+                        const pctRow = dis > 0 ? ((dip / dis) * 100).toFixed(1) + '%' : '0.0%';
+
+                        tbodyHtml += `<tr class="border-b border-slate-200 hover:bg-slate-50/80">`;
+                        if (sIdx === 0) {
+                            tbodyHtml += `<td rowspan="${rowSpan}" class="p-2.5 text-center font-bold text-slate-600 bg-slate-50 align-top">${idx + 1}</td>`;
+                            tbodyHtml += `<td rowspan="${rowSpan}" class="p-2.5 align-top font-bold text-slate-800 bg-slate-50/60 border-r border-slate-200"><div>${escapeHtml(inst.nama)}</div>${instActions}</td>`;
+                        }
+                        tbodyHtml += `
+                            <td class="p-2.5 leading-snug">
+                                <div class="font-semibold text-slate-800">${escapeHtml(skk.noSurat || '-')}</div>
+                                <div class="text-[10px] text-slate-500">Tgl: ${formatTglIndo(skk.tglSurat)}</div>
+                            </td>
+                            <td class="p-2.5 text-center font-bold text-slate-800">${parseInt(skk.jumlahDiterima, 10) || 0}</td>
+                            <td class="p-2.5 text-right font-semibold text-blue-900">Rp ${formatRp(dis)}</td>
+                            <td class="p-2.5 text-center font-bold text-emerald-800">${parseInt(skk.jumlahSelesai, 10) || 0}</td>
+                            <td class="p-2.5 text-right font-semibold text-emerald-900">Rp ${formatRp(dip)}</td>
+                            <td class="p-2.5 text-center font-extrabold text-tosca-800 bg-tosca-50/50">${pctRow}</td>
+                            <td class="p-2.5 text-center whitespace-nowrap no-print">
+                                <button type="button" onclick="openNonLitSkkModal('${inst.id}', '${skk.id}')" title="Edit SKK" class="text-blue-600 hover:bg-blue-50 p-1.5 rounded transition"><i class="fa-solid fa-pen-to-square"></i></button>
+                                <button type="button" onclick="hapusNonLitSkk('${skk.id}')" title="Hapus SKK" class="text-rose-600 hover:bg-rose-50 p-1.5 rounded transition"><i class="fa-solid fa-trash"></i></button>
+                            </td>
+                        </tr>`;
+                    });
+                }
+
+                kpiHtml += `
+                    <div class="min-w-[240px] max-w-[270px] flex-shrink-0 bg-tosca-50/60 border border-tosca-200/80 rounded-xl p-3.5 space-y-2 shadow-sm">
+                        <div class="flex items-center justify-between border-b border-tosca-200/70 pb-1.5">
+                            <span class="font-extrabold text-xs text-tosca-900 truncate">${escapeHtml(inst.nama)}</span>
+                            <span class="text-[10px] font-bold bg-white text-tosca-700 px-2 py-0.5 rounded-full border border-tosca-200">${pctInst}</span>
+                        </div>
+                        <ul class="space-y-1 text-[11px] text-slate-700">
+                            <li class="flex justify-between"><span>• Total SKK diterima:</span><b class="text-slate-900">${sumDiterima}</b></li>
+                            <li class="flex justify-between"><span>• Total SKK diselesaikan:</span><b class="text-emerald-800">${sumSelesai}</b></li>
+                            <li class="flex justify-between"><span>• Nilai disepakati:</span><b class="text-blue-900">Rp ${formatRp(sumDisepakati)}</b></li>
+                            <li class="flex justify-between"><span>• Nilai dipulihkan:</span><b class="text-emerald-900">Rp ${formatRp(sumDipulihkan)}</b></li>
+                        </ul>
+                    </div>`;
+            });
+
+            tbody.innerHTML = tbodyHtml;
+            kpiGrid.innerHTML = kpiHtml;
+
+            const grandPct = grandDisepakati > 0 ? ((grandDipulihkan / grandDisepakati) * 100).toFixed(1) + '%' : '0.0%';
+            tfoot.innerHTML = `
+                <tr class="bg-tosca-100/90 text-tosca-950 font-extrabold border-t-2 border-tosca-600 text-xs">
+                    <td colspan="3" class="p-2.5 text-center uppercase tracking-wider">TOTAL KESELURUHAN</td>
+                    <td class="p-2.5 text-center">${grandDiterima}</td>
+                    <td class="p-2.5 text-right text-blue-950">Rp ${formatRp(grandDisepakati)}</td>
+                    <td class="p-2.5 text-center text-emerald-900">${grandSelesai}</td>
+                    <td class="p-2.5 text-right text-emerald-950">Rp ${formatRp(grandDipulihkan)}</td>
+                    <td class="p-2.5 text-center text-tosca-900">${grandPct}</td>
+                    <td class="p-2.5 no-print"></td>
+                </tr>`;
+
+            if (isNonLitChartVisible) {
+                const ctx = document.getElementById('chartNonLitBar').getContext('2d');
+                if (chartNonLitBarInstance) chartNonLitBarInstance.destroy();
+                chartNonLitBarInstance = new Chart(ctx, {
+                    type: 'bar',
+                    data: {
+                        labels: chartLabels,
+                        datasets: [
+                            { label: 'Nilai Disepakati (Rp)', data: chartDisepakati, backgroundColor: '#0F766E', borderRadius: 5 },
+                            { label: 'Nilai Dipulihkan (Rp)', data: chartDipulihkan, backgroundColor: '#2DD4BF', borderRadius: 5 }
+                        ]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: { legend: { position: 'top', labels: { font: { size: 11, weight: '600' } } } },
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                ticks: {
+                                    callback: v => v >= 1e9 ? 'Rp ' + (v/1e9).toFixed(1) + ' M' : (v >= 1e6 ? 'Rp ' + (v/1e6).toFixed(0) + ' Jt' : 'Rp ' + v)
+                                }
+                            }
+                        }
+                    }
+                });
+            }
         }
 
         function formatRp(val) { return new Intl.NumberFormat('id-ID').format(val || 0); }

@@ -108,6 +108,9 @@
             border: 2px solid #99F6E4 !important;
         }
 
+        .logo-glow-subtle {
+            box-shadow: 0 0 0 1.5px rgba(253, 224, 71, 0.45), 0 0 10px 2px rgba(253, 224, 71, 0.25);
+        }
         @media print {
             @page { size: legal landscape; margin: 10mm; }
             body { background: white; color: black; }
@@ -312,8 +315,8 @@
     <header class="bg-gradient-to-r from-tosca-800 to-tosca-700 text-white shadow-lg sticky top-0 z-30 h-16">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-full flex items-center justify-between gap-3">
             <div class="flex items-center space-x-3">
-                <div class="relative flex items-center justify-center h-12 w-12 sm:h-14 sm:w-14 rounded-full overflow-hidden shrink-0 shadow-md">
-                    <img id="appLogo" src="./logo.png?v=2" alt="Logo DATUN" class="h-full w-full object-cover rounded-full scale-105" onError="this.onerror=null; this.src='https://cdn-icons-png.flaticon.com/512/921/921347.png';" />
+                <div class="relative flex items-center justify-center h-10 w-10 sm:h-11 sm:w-11 rounded-full overflow-hidden shrink-0 logo-glow-subtle">
+                    <img id="appLogo" src="./logo.png?v=2" alt="Logo DATUN" class="h-full w-full object-cover rounded-full" onError="this.onerror=null; this.src='https://cdn-icons-png.flaticon.com/512/921/921347.png';" />
                 </div>
                 <div>
                     <h1 class="font-bold text-sm sm:text-lg leading-tight tracking-wide flex items-center">

@@ -201,6 +201,56 @@
             .print-area { width: 100% !important; margin: 0 !important; padding: 0 !important; box-shadow: none !important; border: none !important; }
             table { width: 100% !important; font-size: 10px !important; }
         }
+    
+        /* Widget Tanggal & Waktu ala Referensi (Tema Tosca/Teal) */
+        .date-calendar-badge {
+            width: 38px;
+            border-radius: 10px;
+            overflow: hidden;
+            border: 1px solid rgba(15, 118, 110, 0.25);
+            background: #FFFFFF;
+            box-shadow: 0 2px 6px rgba(15, 118, 110, 0.12);
+            flex-shrink: 0;
+        }
+        .date-calendar-month {
+            background: linear-gradient(135deg, #0F766E, #14B8A6);
+            color: #FFFFFF;
+            font-size: 8.5px;
+            font-weight: 800;
+            letter-spacing: 0.08em;
+            text-align: center;
+            padding: 1.5px 0;
+            line-height: 1.1;
+        }
+        .date-calendar-day {
+            color: #0F766E;
+            font-size: 13px;
+            font-weight: 900;
+            text-align: center;
+            padding: 1px 0;
+            line-height: 1.15;
+        }
+        @keyframes celebrationSparkle {
+            0%, 100% { transform: scale(1) rotate(0deg); }
+            50% { transform: scale(1.14) rotate(8deg); }
+        }
+        @keyframes celebrationFloat {
+            0%, 100% { transform: translateY(0px) rotate(-4deg); }
+            50% { transform: translateY(-4px) rotate(5deg); }
+        }
+        .holiday-anim-sparkle {
+            animation: celebrationSparkle 2.2s ease-in-out infinite;
+            display: inline-block;
+        }
+        .holiday-anim-float {
+            animation: celebrationFloat 2.6s ease-in-out infinite;
+            display: inline-block;
+        }
+        #holidayClockTooltip {
+            transition: opacity 0.16s ease, transform 0.16s ease;
+            z-index: 9999;
+        }
+
     </style>
 </head>
 <body class="text-slate-800 antialiased min-h-screen flex flex-col">
@@ -290,6 +340,20 @@
                 <button type="button" onclick="closeClearChatModal()" class="w-1/2 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs rounded-xl transition">Batal</button>
                 <button type="button" onclick="executeClearAllChat()" class="w-1/2 py-2.5 bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs rounded-xl shadow transition">Hapus Semua</button>
             </div>
+        </div>
+    </div>
+
+    
+    <!-- POP-UP TOOLTIP PERAYAAN & ACARA (TEMA TOSCA / TEAL) -->
+    <div id="holidayClockTooltip" class="fixed opacity-0 transform scale-95 hidden w-72 max-w-[92vw] rounded-2xl shadow-2xl border border-tosca-300/90 bg-white overflow-hidden pointer-events-none">
+        <div id="holidayBanner" class="px-4 py-3 bg-gradient-to-r from-tosca-50 via-teal-50 to-emerald-50 border-b border-tosca-100 flex items-center justify-center relative">
+            <span id="holidayAnimIcon" class="text-2xl holiday-anim-sparkle select-none">✨</span>
+        </div>
+        <div class="p-3.5 space-y-2 bg-gradient-to-b from-white to-tosca-50/35">
+            <div id="holidayCountdown" class="text-[10px] font-extrabold uppercase tracking-wider text-tosca-700">5 HARI LAGI</div>
+            <div id="holidayTitle" class="text-sm font-extrabold text-slate-900 leading-snug">Malam Tahun Baru</div>
+            <p id="holidayDesc" class="text-[11px] text-slate-600 leading-relaxed">Refleksi akhir tahun menuju langkah yang lebih baik.</p>
+            <div class="pt-2 border-t border-dashed border-tosca-200/80 space-y-1 text-[10.5px] text-slate-700" id="holidayUpcomingList"></div>
         </div>
     </div>
 
@@ -466,9 +530,19 @@
                     </p>
                 </div>
                 
-                <div id="digitalClockWidget" class="flex items-center space-x-2 bg-tosca-50/80 border border-tosca-200 px-3 py-1.5 rounded-xl shadow-sm text-xs font-semibold text-tosca-900 self-start sm:self-auto">
-                    <i class="fa-regular fa-clock text-tosca-600"></i>
-                    <span id="realtimeClockDisplay">Memuat Waktu...</span>
+                <div id="digitalClockWidget" onmouseenter="showHolidayTooltip(event)" onmousemove="moveHolidayTooltip(event)" onmouseleave="hideHolidayTooltip()" class="relative flex items-center space-x-2.5 bg-tosca-50/90 hover:bg-white border border-tosca-300/80 hover:border-tosca-600 px-2.5 py-1.5 rounded-2xl shadow-sm text-xs font-semibold text-tosca-900 self-start sm:self-auto cursor-pointer select-none">
+                    <div class="date-calendar-badge">
+                        <div id="calMonthBadge" class="date-calendar-month">DES</div>
+                        <div id="calDayBadge" class="date-calendar-day">26</div>
+                    </div>
+                    <div class="leading-tight pr-1">
+                        <div id="realtimeDateDisplay" class="text-[11px] font-bold text-slate-700">Sab, 26 Des 2026</div>
+                        <div class="flex items-center space-x-1 text-[12px] font-black text-tosca-800 tracking-wide">
+                            <i class="fa-regular fa-clock text-tosca-600 text-[11px]"></i>
+                            <span id="realtimeClockDisplay">00:00:00 WIB</span>
+                        </div>
+                    </div>
+                    <span id="clockHolidayCornerAnim" class="text-sm holiday-anim-float" title="Perayaan Terdekat">✨</span>
                 </div>
             </div>
 
@@ -1424,6 +1498,36 @@
             }
         };
 
+        const HOLIDAY_EVENTS = [
+            { month: 1, day: 1, title: 'Tahun Baru Masehi', desc: 'Awal tahun baru dengan semangat pelayanan hukum yang lebih baik.', icon: '🎆', anim: 'holiday-anim-sparkle', banner: 'from-tosca-100 via-teal-50 to-sky-100' },
+            { month: 2, day: 14, title: 'Hari Kasih Sayang', desc: 'Momentum berbagi kepedulian dan keharmonisan.', icon: '💚', anim: 'holiday-anim-float', banner: 'from-teal-50 via-emerald-50 to-tosca-100' },
+            { month: 3, day: 8, title: 'Hari Perempuan Internasional', desc: 'Apresiasi peran dan kontribusi perempuan di berbagai sektor.', icon: '🌸', anim: 'holiday-anim-float', banner: 'from-emerald-50 via-tosca-50 to-teal-100' },
+            { month: 4, day: 21, title: 'Hari Kartini', desc: 'Meneladani semangat emansipasi dan kemajuan bangsa.', icon: '🌺', anim: 'holiday-anim-float', banner: 'from-tosca-50 via-amber-50 to-teal-100' },
+            { month: 5, day: 1, title: 'Hari Buruh Internasional', desc: 'Penghargaan bagi seluruh pekerja dan penggerak ekonomi.', icon: '🤝', anim: 'holiday-anim-sparkle', banner: 'from-teal-50 via-tosca-100 to-emerald-50' },
+            { month: 6, day: 1, title: 'Hari Lahir Pancasila', desc: 'Meneguhkan nilai dasar negara dalam kehidupan bermasyarakat.', icon: '🇮🇩', anim: 'holiday-anim-float', banner: 'from-tosca-100 via-white to-teal-100' },
+            { month: 7, day: 22, title: 'Hari Bhakti Adhyaksa', desc: 'Peringatan hari bakti Kejaksaan Republik Indonesia.', icon: '⚖️', anim: 'holiday-anim-sparkle', banner: 'from-tosca-100 via-teal-50 to-emerald-100' },
+            { month: 8, day: 17, title: 'Hari Kemerdekaan RI', desc: 'Dirgahayu Republik Indonesia, terus melaju untuk Indonesia maju.', icon: '🇮🇩', anim: 'holiday-anim-float', banner: 'from-teal-100 via-tosca-50 to-emerald-50' },
+            { month: 10, day: 28, title: 'Hari Sumpah Pemuda', desc: 'Menyatukan langkah generasi muda untuk negeri.', icon: '🔥', anim: 'holiday-anim-sparkle', banner: 'from-tosca-50 via-teal-100 to-cyan-50' },
+            { month: 11, day: 10, title: 'Hari Pahlawan', desc: 'Menghormati jasa para pahlawan bangsa.', icon: '🌟', anim: 'holiday-anim-sparkle', banner: 'from-emerald-50 via-tosca-50 to-teal-100' },
+            { month: 12, day: 25, title: 'Hari Natal', desc: 'Damai dan sukacita bagi yang merayakan.', icon: '🎄', anim: 'holiday-anim-float', banner: 'from-emerald-100 via-teal-50 to-tosca-100' },
+            { month: 12, day: 31, title: 'Malam Tahun Baru', desc: 'Refleksi akhir tahun menuju langkah yang lebih baik.', icon: '✨', anim: 'holiday-anim-sparkle', banner: 'from-tosca-100 via-teal-50 to-emerald-100' }
+        ];
+
+        function getUpcomingHolidays(nowDate) {
+            const startToday = new Date(nowDate.getFullYear(), nowDate.getMonth(), nowDate.getDate());
+            const items = HOLIDAY_EVENTS.map(ev => {
+                let target = new Date(nowDate.getFullYear(), ev.month - 1, ev.day);
+                if (target < startToday) {
+                    target = new Date(nowDate.getFullYear() + 1, ev.month - 1, ev.day);
+                }
+                const diffDays = Math.round((target - startToday) / (1000 * 60 * 60 * 24));
+                const shortMonth = NAMA_BULAN_LENGKAP[ev.month].slice(0, 3);
+                const dateLabel = `${String(ev.day).padStart(2, '0')} ${shortMonth}`;
+                return { ...ev, target, diffDays, dateLabel };
+            }).sort((a, b) => a.diffDays - b.diffDays);
+            return items;
+        }
+
         function startRealtimeClock() {
             function updateClock() {
                 const now = new Date();
@@ -1432,15 +1536,85 @@
                 const hours = String(now.getHours()).padStart(2, '0');
                 const minutes = String(now.getMinutes()).padStart(2, '0');
                 const seconds = String(now.getSeconds()).padStart(2, '0');
-                
+
+                const calMonth = document.getElementById('calMonthBadge');
+                const calDay = document.getElementById('calDayBadge');
+                const dateEl = document.getElementById('realtimeDateDisplay');
                 const clockEl = document.getElementById('realtimeClockDisplay');
-                if (clockEl) {
-                    clockEl.innerHTML = `<span class="text-slate-600 font-medium mr-1.5">${dateStr}</span> <span class="text-tosca-800 font-black tracking-wider">${hours}:${minutes}:${seconds}</span>`;
+                const cornerAnim = document.getElementById('clockHolidayCornerAnim');
+
+                if (calMonth) calMonth.innerText = NAMA_BULAN_LENGKAP[now.getMonth() + 1].slice(0, 3).toUpperCase();
+                if (calDay) calDay.innerText = String(now.getDate());
+                if (dateEl) dateEl.innerText = dateStr;
+                if (clockEl) clockEl.innerText = `${hours}:${minutes}:${seconds} WIB`;
+
+                const upcoming = getUpcomingHolidays(now);
+                if (cornerAnim && upcoming.length > 0) {
+                    cornerAnim.innerText = upcoming[0].icon;
+                    cornerAnim.className = `text-sm ${upcoming[0].anim}`;
                 }
             }
             updateClock();
             setInterval(updateClock, 1000);
         }
+
+        window.showHolidayTooltip = function(e) {
+            const now = new Date();
+            const upcoming = getUpcomingHolidays(now);
+            if (!upcoming.length) return;
+
+            const nearest = upcoming[0];
+            const tt = document.getElementById('holidayClockTooltip');
+            const banner = document.getElementById('holidayBanner');
+            const animIcon = document.getElementById('holidayAnimIcon');
+            const countdown = document.getElementById('holidayCountdown');
+            const title = document.getElementById('holidayTitle');
+            const desc = document.getElementById('holidayDesc');
+            const listEl = document.getElementById('holidayUpcomingList');
+
+            banner.className = `px-4 py-3 bg-gradient-to-r ${nearest.banner} border-b border-tosca-100 flex items-center justify-center relative`;
+            animIcon.innerText = nearest.icon;
+            animIcon.className = `text-3xl ${nearest.anim} select-none`;
+
+            if (nearest.diffDays === 0) countdown.innerText = 'HARI INI';
+            else if (nearest.diffDays === 1) countdown.innerText = 'BESOK';
+            else countdown.innerText = `${nearest.diffDays} HARI LAGI`;
+
+            title.innerText = nearest.title;
+            desc.innerText = nearest.desc;
+
+            const nextList = upcoming.slice(0, 3).map(ev => {
+                const hrs = ev.diffDays * 24;
+                const timeHint = ev.diffDays === 0 ? 'hari ini' : (ev.diffDays <= 2 ? `${hrs} jam lagi` : `${ev.diffDays} hr lagi`);
+                return `<div class="flex items-center justify-between"><span class="truncate">• ${ev.title} <span class="text-slate-400">(${ev.dateLabel})</span></span><span class="font-bold text-tosca-700 ml-2 flex-shrink-0">${timeHint}</span></div>`;
+            }).join('');
+            listEl.innerHTML = nextList;
+
+            tt.classList.remove('hidden', 'opacity-0', 'scale-95');
+            tt.classList.add('opacity-100', 'scale-100');
+            moveHolidayTooltip(e);
+        };
+
+        window.moveHolidayTooltip = function(e) {
+            const tt = document.getElementById('holidayClockTooltip');
+            if (!tt || tt.classList.contains('hidden')) return;
+            const rect = e.currentTarget ? e.currentTarget.getBoundingClientRect() : null;
+            const width = 288;
+            let left = rect ? (rect.right - width) : (e.clientX - width / 2);
+            if (left < 12) left = 12;
+            if (left + width > window.innerWidth - 12) left = window.innerWidth - width - 12;
+            const top = rect ? (rect.bottom + 10) : (e.clientY + 18);
+            tt.style.left = `${left}px`;
+            tt.style.top = `${top}px`;
+        };
+
+        window.hideHolidayTooltip = function() {
+            const tt = document.getElementById('holidayClockTooltip');
+            if (!tt) return;
+            tt.classList.remove('opacity-100', 'scale-100');
+            tt.classList.add('opacity-0', 'scale-95');
+            setTimeout(() => tt.classList.add('hidden'), 150);
+        };
 
         function checkMonthlyReminder() {
             const now = new Date();

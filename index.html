@@ -17,31 +17,31 @@
                 extend: {
                     colors: {
                         tosca: {
-                            50: '#F4F7F5',
-                            100: '#E3ECE7',
-                            200: '#C5D8CE',
-                            500: '#75B09C',
-                            600: '#4F7F70',
-                            700: '#355E52',
-                            800: '#214239',
-                            900: '#152C26',
+                            50: '#FFF2F1',
+                            100: '#F3EEFC',
+                            200: '#DCD5F5',
+                            500: '#A09BE7',
+                            600: '#7A56C9',
+                            700: '#5F00BA',
+                            800: '#48008E',
+                            900: '#2E005C',
                         },
                         sage: {
-                            500: '#75B09C',
-                            600: '#4F5D2F',
-                            700: '#3A4622'
+                            500: '#B0FF92',
+                            600: '#88D46A',
+                            700: '#589C41'
                         },
                         slatebrand: {
-                            500: '#587291',
-                            600: '#425975'
+                            500: '#A09BE7',
+                            600: '#6E66C8'
                         },
                         blush: {
-                            50: '#FDE8E9',
-                            100: '#F7D4D6'
+                            50: '#FFF2F1',
+                            100: '#F7E3E1'
                         },
                         burgundy: {
-                            700: '#5A2328',
-                            800: '#44191D'
+                            700: '#5F00BA',
+                            800: '#420082'
                         }
                     },
                     fontFamily: {
@@ -60,10 +60,10 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.3.0/exceljs.min.js"></script>
 
     <style>
-        body { font-family: 'Plus Jakarta Sans', sans-serif; background: linear-gradient(180deg, #F6F7F4 0%, #FBF6F5 55%, #F2F5F4 100%); }
+        body { font-family: 'Plus Jakarta Sans', sans-serif; background: linear-gradient(180deg, #FFF2F1 0%, #F4F1FC 55%, #F3FBEA 100%); }
         .custom-scrollbar::-webkit-scrollbar { height: 6px; width: 6px; }
         .custom-scrollbar::-webkit-scrollbar-track { background: #f1f1f1; }
-        .custom-scrollbar::-webkit-scrollbar-thumb { background: #0D9488; border-radius: 4px; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: #5F00BA; border-radius: 4px; }
         .excel-table th, .excel-table td { border: 1px solid #CBD5E1; }
 
         #customTooltipCard, #pieLuxuryTooltip, #kpiCategoryTooltip, #monthDetailChartTooltip {
@@ -135,12 +135,12 @@
             border-radius: 9999px;
             background: conic-gradient(
                 from 0deg,
-                rgba(253, 224, 71, 0.05) 0deg,
-                rgba(253, 224, 71, 0.92) 65deg,
-                rgba(117, 176, 156, 0.75) 140deg,
-                rgba(253, 224, 71, 0.12) 225deg,
-                rgba(253, 224, 71, 0.85) 310deg,
-                rgba(253, 224, 71, 0.05) 360deg
+                rgba(214, 255, 121, 0.12) 0deg,
+                rgba(214, 255, 121, 0.95) 65deg,
+                rgba(160, 155, 231, 0.90) 145deg,
+                rgba(176, 255, 146, 0.20) 225deg,
+                rgba(95, 0, 186, 0.90) 305deg,
+                rgba(214, 255, 121, 0.12) 360deg
             );
             animation: logoOrbitSpin 5.5s linear infinite;
             -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 2.5px), #000 calc(100% - 2px));
@@ -393,7 +393,7 @@
     </div>
 
     <!-- Top Navigation Header -->
-    <header class="bg-gradient-to-r from-tosca-900 via-tosca-800 to-sage-600 text-white shadow-lg sticky top-0 z-30 h-16 border-b border-amber-300/20">
+    <header class="bg-gradient-to-r from-tosca-900 via-tosca-700 to-slatebrand-500 text-white shadow-lg sticky top-0 z-30 h-16 border-b border-lime-200/30">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-full flex items-center justify-between gap-3">
             <div class="flex items-center space-x-3">
                 <div class="logo-orbit-wrap flex items-center justify-center h-10 w-10 sm:h-11 sm:w-11 shrink-0">
@@ -1201,15 +1201,15 @@
             return DATUN_COLOR_PALETTE[Math.abs(hash) % DATUN_COLOR_PALETTE.length];
         }
 
-        const CATEGORY_COLORS = ['#214239', '#587291', '#4F5D2F', '#C59B27', '#75B09C', '#425975', '#5A2328'];
+        const CATEGORY_COLORS = ['#5F00BA', '#A09BE7', '#88D46A', '#D6FF79', '#B0FF92', '#7A56C9', '#48008E'];
         const CATEGORY_SOFT_COLORS = [
-            'rgba(13, 148, 136, 0.45)',
-            'rgba(37, 99, 235, 0.45)',
-            'rgba(132, 169, 140, 0.45)',
-            'rgba(217, 119, 6, 0.45)',
-            'rgba(147, 51, 234, 0.45)',
-            'rgba(6, 182, 212, 0.45)',
-            'rgba(225, 29, 72, 0.45)'
+            'rgba(95, 0, 186, 0.45)',
+            'rgba(160, 155, 231, 0.45)',
+            'rgba(136, 212, 106, 0.45)',
+            'rgba(214, 255, 121, 0.55)',
+            'rgba(176, 255, 146, 0.50)',
+            'rgba(122, 86, 201, 0.45)',
+            'rgba(72, 0, 142, 0.45)'
         ];
 
         const CATEGORY_KEYS = ['MoU', 'Bantuan Hukum Litigasi', 'Bantuan Hukum Non-Litigasi', 'Pertimbangan', 'Pelayanan', 'THL', 'Penegakan'];
@@ -1235,8 +1235,8 @@
                     const height = chartArea.bottom - chartArea.top;
 
                     ctx.save();
-                    ctx.fillStyle = 'rgba(13, 148, 136, 0.12)';
-                    ctx.strokeStyle = 'rgba(13, 148, 136, 0.35)';
+                    ctx.fillStyle = 'rgba(95, 0, 186, 0.10)';
+                    ctx.strokeStyle = 'rgba(160, 155, 231, 0.65)';
                     ctx.lineWidth = 1.5;
                     ctx.beginPath();
                     ctx.roundRect(x + 2, y, width - 4, height, 8);
@@ -1961,8 +1961,8 @@
                 data: {
                     labels: ['MoU', 'Litigasi', 'Non-Litigasi', 'Pertimbangan', 'Pelayanan', 'THL', 'Penegakan'],
                     datasets: [
-                        { label: labelP1, data: counts1, backgroundColor: '#0D9488', borderRadius: 4 },
-                        { label: labelP2, data: counts2, backgroundColor: '#2563EB', borderRadius: 4 }
+                        { label: labelP1, data: counts1, backgroundColor: '#5F00BA', borderRadius: 4 },
+                        { label: labelP2, data: counts2, backgroundColor: '#88D46A', borderRadius: 4 }
                     ]
                 },
                 options: {
@@ -2281,7 +2281,7 @@
                         {
                             label: 'Layanan Halo JPN',
                             data: dataArr,
-                            backgroundColor: '#6366F1',
+                            backgroundColor: '#A09BE7',
                             borderRadius: 6
                         }
                     ]
@@ -2308,20 +2308,20 @@
             if (chartFinanceLineInstance) chartFinanceLineInstance.destroy();
 
             const gradBlue = ctx.createLinearGradient(0, 0, 0, 300);
-            gradBlue.addColorStop(0, 'rgba(37, 99, 235, 0.25)');
-            gradBlue.addColorStop(1, 'rgba(37, 99, 235, 0.00)');
+            gradBlue.addColorStop(0, 'rgba(95, 0, 186, 0.28)');
+            gradBlue.addColorStop(1, 'rgba(95, 0, 186, 0.00)');
 
             const gradEmerald = ctx.createLinearGradient(0, 0, 0, 300);
-            gradEmerald.addColorStop(0, 'rgba(16, 185, 129, 0.25)');
-            gradEmerald.addColorStop(1, 'rgba(16, 185, 129, 0.00)');
+            gradEmerald.addColorStop(0, 'rgba(136, 212, 106, 0.35)');
+            gradEmerald.addColorStop(1, 'rgba(136, 212, 106, 0.00)');
 
             chartFinanceLineInstance = new Chart(ctx, {
                 type: 'line',
                 data: {
                     labels: ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agt', 'Sep', 'Okt', 'Nov', 'Des'],
                     datasets: [
-                        { label: 'Disepakati', data: disepakatiData, borderColor: '#2563EB', backgroundColor: gradBlue, borderWidth: 3, fill: true, tension: 0.35, pointRadius: 3 },
-                        { label: 'Dipulihkan', data: dipulihkanData, borderColor: '#10B981', backgroundColor: gradEmerald, borderWidth: 3, fill: true, tension: 0.35, pointRadius: 3 }
+                        { label: 'Disepakati', data: disepakatiData, borderColor: '#5F00BA', backgroundColor: gradBlue, borderWidth: 3, fill: true, tension: 0.35, pointRadius: 3 },
+                        { label: 'Dipulihkan', data: dipulihkanData, borderColor: '#589C41', backgroundColor: gradEmerald, borderWidth: 3, fill: true, tension: 0.35, pointRadius: 3 }
                     ]
                 },
                 options: {
@@ -2660,7 +2660,7 @@
                                         instansiMap[instText] = (instansiMap[instText] || 0) + vol;
                                     });
 
-                                    document.getElementById('mdTtDot').style.backgroundColor = '#0D9488';
+                                    document.getElementById('mdTtDot').style.backgroundColor = '#5F00BA';
                                     document.getElementById('mdTtTitle').innerText = `Rekap Bulan ${monthName} ${tahunAktif}`;
 
                                     let html = `<div class="flex justify-between font-bold border-b border-slate-100 pb-1 mb-1.5"><span>Total Vol. Kegiatan:</span> <span class="text-tosca-800 font-extrabold text-xs">${totalVol}</span></div>`;
@@ -2947,12 +2947,12 @@
                 const dataTahun = datasetKegiatan.filter(x => x.tahun === tahun);
                 const pemulihanTahun = datasetPemulihan.filter(x => x.tahun === tahun);
 
-                const headerFill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF0D9488' } };
-                const subHeaderFill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF115E59' } };
-                const titleFill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFF0FDF9' } };
+                const headerFill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF5F00BA' } };
+                const subHeaderFill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF48008E' } };
+                const titleFill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFFFF2F1' } };
                 const zebraFill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFF8FAFC' } };
-                const totalFill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFCCFBF1' } };
-                const fontTitle = { name: 'Arial', size: 14, bold: true, color: { argb: 'FF0F766E' } };
+                const totalFill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFE7FCD9' } };
+                const fontTitle = { name: 'Arial', size: 14, bold: true, color: { argb: 'FF5F00BA' } };
                 const fontHeader = { name: 'Arial', size: 10, bold: true, color: { argb: 'FFFFFFFF' } };
                 const fontBold = { name: 'Arial', size: 10, bold: true };
                 const fontNormal = { name: 'Arial', size: 9 };
@@ -3075,7 +3075,7 @@
                 ws.addRow([]);
                 const rowPemulihanTitle = ws.addRow(["TABEL REKAPITULASI PEMULIHAN KEUANGAN NEGARA"]);
                 ws.mergeCells(`A${rowPemulihanTitle.number}:J${rowPemulihanTitle.number}`);
-                rowPemulihanTitle.getCell(1).font = { name: 'Arial', size: 11, bold: true, color: { argb: 'FF0F766E' } };
+                rowPemulihanTitle.getCell(1).font = { name: 'Arial', size: 11, bold: true, color: { argb: 'FF5F00BA' } };
 
                 const pemHeader = ["KATEGORI KEUANGAN", "JAN", "FEB", "MAR", "APR", "MEI", "JUN", "JUL", "AGT", "SEP", "OKT", "NOV", "DES", "TOTAL REALISASI (Rp)"];
                 const pHeaderRow = ws.addRow(pemHeader);
@@ -3121,7 +3121,7 @@
                 ws.addRow([]);
                 const rowChartTitle = ws.addRow(["RINGKASAN DATA GRAFIK (REKAPITULASI KATEGORI)"]);
                 ws.mergeCells(`A${rowChartTitle.number}:C${rowChartTitle.number}`);
-                rowChartTitle.getCell(1).font = { name: 'Arial', size: 11, bold: true, color: { argb: 'FF0F766E' } };
+                rowChartTitle.getCell(1).font = { name: 'Arial', size: 11, bold: true, color: { argb: 'FF5F00BA' } };
 
                 const chartHeaderRow = ws.addRow(["KATEGORI KEGIATAN", "TOTAL VOLUME", "PERSENTASE (%)"]);
                 chartHeaderRow.eachCell(cell => {

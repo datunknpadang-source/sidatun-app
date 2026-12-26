@@ -195,7 +195,7 @@
         @media print {
             @page { size: legal landscape; margin: 10mm; }
             body { background: white; color: black; }
-            header, #modalForm, #modalPemulihan, #modalHaloJpn, #modalExport, #modalPreview, #modalCompare, #firestoreErrorBanner, #customTooltipCard, #pieLuxuryTooltip, #kpiCategoryTooltip, #monthDetailChartTooltip, #floatingChatWidget, #floatingMonthReminder, #adminAuthModal, #adminAlertModal, #clearChatConfirmModal, .no-print {
+            header, #modalForm, #modalPemulihan, #modalHaloJpn, #modalExport, #modalPreview, #modalCompare, #firestoreErrorBanner, #customTooltipCard, #pieLuxuryTooltip, #kpiCategoryTooltip, #monthDetailChartTooltip, #floatingChatWidget, #floatingMonthReminder, #adminAuthModal, #adminAlertModal, #clearChatConfirmModal, #datunNativeDialog, .no-print {
                 display: none !important;
             }
             .print-area { width: 100% !important; margin: 0 !important; padding: 0 !important; box-shadow: none !important; border: none !important; }
@@ -251,6 +251,13 @@
             z-index: 9999;
         }
 
+
+        #datunNativeDialog {
+            transition: opacity 0.16s ease;
+        }
+        #datunNativeDialog .datun-dlg-card {
+            animation: luxuryFadeSlide 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
     </style>
 </head>
 <body class="text-slate-800 antialiased min-h-screen flex flex-col">
@@ -1355,6 +1362,90 @@
         </div>
     </div>
 
+<!-- MODAL POPUP: PENGGANTI ALERT() & CONFIRM() BAWAAN BROWSER -->
+    <div id="datunNativeDialog" class="fixed inset-0 z-[99999] flex items-center justify-center bg-slate-900/60 backdrop-blur-sm hidden p-3 no-print">
+        <div class="datun-dlg-card bg-white rounded-2xl shadow-2xl w-full max-w-sm overflow-hidden border border-slate-200 p-5 text-center space-y-4">
+            <div id="datunDlgIconWrap" class="w-12 h-12 rounded-full bg-amber-100 text-amber-600 flex items-center justify-center mx-auto text-xl shadow-inner">
+                <i id="datunDlgIcon" class="fa-solid fa-triangle-exclamation"></i>
+            </div>
+            <div>
+                <h3 id="datunDlgTitle" class="font-extrabold text-sm text-slate-800">Pemberitahuan Sistem</h3>
+                <p id="datunDlgMessage" class="text-xs text-slate-500 mt-1 leading-relaxed whitespace-pre-line"></p>
+            </div>
+            <div id="datunDlgHint" class="hidden p-3 bg-tosca-50 rounded-xl border border-tosca-200 text-xs text-tosca-900 font-medium"></div>
+            <div id="datunDlgActions" class="flex items-center gap-2 pt-1"></div>
+        </div>
+    </div>
+
+    <script>
+    (() => {
+        function openDatunDialog({ title, message, hint = '', mode = 'alert', danger = false, okText = 'Mengerti', cancelText = 'Batal' }) {
+            return new Promise((resolve) => {
+                const modal = document.getElementById('datunNativeDialog');
+                const iconWrap = document.getElementById('datunDlgIconWrap');
+                const icon = document.getElementById('datunDlgIcon');
+                const titleEl = document.getElementById('datunDlgTitle');
+                const msgEl = document.getElementById('datunDlgMessage');
+                const hintEl = document.getElementById('datunDlgHint');
+                const actionsEl = document.getElementById('datunDlgActions');
+
+                const isDanger = danger || /hapus|gagal|error|masih memiliki/i.test(String(message || ''));
+                iconWrap.className = isDanger
+                    ? 'w-12 h-12 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center mx-auto text-xl shadow-inner'
+                    : 'w-12 h-12 rounded-full bg-amber-100 text-amber-600 flex items-center justify-center mx-auto text-xl shadow-inner';
+                icon.className = isDanger ? 'fa-solid fa-circle-exclamation' : 'fa-solid fa-triangle-exclamation';
+
+                titleEl.textContent = title || (mode === 'confirm' ? 'Konfirmasi Tindakan' : 'Pemberitahuan Sistem');
+                msgEl.textContent = message || '';
+
+                if (hint) {
+                    hintEl.textContent = hint;
+                    hintEl.classList.remove('hidden');
+                } else {
+                    hintEl.textContent = '';
+                    hintEl.classList.add('hidden');
+                }
+
+                actionsEl.innerHTML = '';
+                const finish = (val) => {
+                    modal.classList.add('hidden');
+                    document.removeEventListener('keydown', onKey);
+                    resolve(val);
+                };
+                const onKey = (e) => {
+                    if (e.key === 'Escape') finish(mode === 'confirm' ? false : true);
+                };
+
+                if (mode === 'confirm') {
+                    const btnCancel = document.createElement('button');
+                    btnCancel.type = 'button';
+                    btnCancel.className = 'w-1/2 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs rounded-xl transition';
+                    btnCancel.textContent = cancelText;
+                    btnCancel.onclick = () => finish(false);
+                    actionsEl.appendChild(btnCancel);
+                }
+
+                const btnOk = document.createElement('button');
+                btnOk.type = 'button';
+                btnOk.className = mode === 'confirm'
+                    ? `w-1/2 py-2.5 ${isDanger ? 'bg-rose-600 hover:bg-rose-700' : 'bg-tosca-600 hover:bg-tosca-700'} text-white font-bold text-xs rounded-xl shadow transition`
+                    : 'w-full py-2.5 bg-tosca-600 hover:bg-tosca-700 text-white font-bold text-xs rounded-xl shadow transition';
+                btnOk.textContent = okText;
+                btnOk.onclick = () => finish(true);
+                actionsEl.appendChild(btnOk);
+
+                modal.classList.remove('hidden');
+                btnOk.focus();
+                document.addEventListener('keydown', onKey);
+            });
+        }
+
+        window.datunAlert = (message, opts = {}) => openDatunDialog({ mode: 'alert', message, ...opts });
+        window.datunConfirm = (message, opts = {}) => openDatunDialog({ mode: 'confirm', message, ...opts });
+        window.alert = (message) => { window.datunAlert(message); };
+    })();
+    </script>
+
     <!-- FIREBASE SDK & LOGIC -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
@@ -1643,7 +1734,7 @@
         window.hapusKegiatan = async function(id) {
             if (!checkAdminPermissionOrWarn()) return;
             hideCustomTooltipNow();
-            if (confirm('Yakin ingin menghapus data ini?')) {
+            if (await window.datunConfirm('Yakin ingin menghapus data ini?', { danger: true, okText: 'Ya, Hapus' })) {
                 try {
                     await deleteDoc(doc(db, "kegiatan_datun", id));
                     checkMonthlyReminder();
@@ -2014,7 +2105,7 @@
 
         window.deleteChatMessage = async function(id) {
             if (!checkAdminPermissionOrWarn()) return;
-            if (confirm('Hapus pesan ini?')) {
+            if (await window.datunConfirm('Hapus pesan ini?', { danger: true, okText: 'Hapus' })) {
                 try { await deleteDoc(doc(db, "chat_datun", id)); } catch (e) { console.error(e); }
             }
         };
@@ -3348,7 +3439,7 @@
                 alert('Instansi ini masih memiliki data SKK. Hapus seluruh SKK di bawah instansi ini terlebih dahulu.');
                 return;
             }
-            if (confirm('Hapus instansi ini dari tabel rekapitulasi?')) {
+            if (await window.datunConfirm('Hapus instansi ini dari tabel rekapitulasi?', { danger: true, okText: 'Ya, Hapus' })) {
                 try {
                     await deleteDoc(doc(db, "non_litigasi_instansi", instId));
                 } catch (err) {
@@ -3426,7 +3517,7 @@
 
         window.hapusNonLitSkk = async function(skkId) {
             if (!checkAdminPermissionOrWarn()) return;
-            if (confirm('Hapus data SKK ini?')) {
+            if (await window.datunConfirm('Hapus data SKK ini?', { danger: true, okText: 'Ya, Hapus' })) {
                 try {
                     await deleteDoc(doc(db, "non_litigasi_skk", skkId));
                 } catch (err) {
